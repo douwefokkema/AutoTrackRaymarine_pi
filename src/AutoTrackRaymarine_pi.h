@@ -92,7 +92,7 @@ class ErrorDialog;
 #define LOG_VERBOSE IF_LOG_AT_LEVEL(LOGLEVEL_VERBOSE) wxLogMessage
 
 
-class AutoTrackRaymarine_pi : public wxEvtHandler, public opencpn_plugin_118
+class AutoTrackRaymarine_pi : public wxEvtHandler, public opencpn_plugin_120
 {
   //friend InfoDialog;
 private:
@@ -168,6 +168,7 @@ public:
   void HideErrorDialog();
   void SetPilotSeen(bool seen);
   void DisplayErrorText(wxString xx);
+  void CheckAndUpdateArrivalRadius();
 
   static wxString StandardPath();
 
@@ -191,6 +192,7 @@ public:
   //enum PilotState { UNKNOWN, STANDB, TRACKING, AUTO, test} m_pilot_state;  does not function in some classes 
   uint16_t m_pilot_state; // 0 standby, 1 auto, 2 tracking
   int m_context_menu_show_id;
+  bool m_activation_busy;
 #define STANDBY 0
 #define AUTO 1
 #define TRACKING 2
