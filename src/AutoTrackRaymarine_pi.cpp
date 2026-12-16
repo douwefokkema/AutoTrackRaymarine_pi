@@ -603,9 +603,6 @@ void AutoTrackRaymarine_pi::SetActiveLegInfo(Plugin_Active_Leg_Info& leg_info) {
   }
   m_next_wp = leg_info.wp_name;
 
-  /*if (leg_info.arrival) {
-    m_arrival = true;
-  }*/
   // calculate bearing origin to destination
   double delta = 360. * asin(m_XTE / m_DTW) / (2. * PI);
   double prev_origin_to_dest = m_origin_to_dest;
@@ -704,6 +701,7 @@ void AutoTrackRaymarine_pi::SetPluginMessage(wxString& message_id,
     m_info_dialog->EnableTrackButton(true);
   } else if (message_id == "OCPN_WPT_ARRIVED") {
     m_arrival_radius = m_DTW;  // in meters
+    LOG_INFO(wxT("$$$ OCPN_WPT_ARRIVED m_dtw=%f"), m_DTW);
     m_arrival = true;
     LOG_VERBOSE(wxT(" OCPN Waypoint Arrived radius=%f"), m_arrival_radius);
   } else if (message_id == "OCPN_RTE_DEACTIVATED" ||
