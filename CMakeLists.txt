@@ -74,9 +74,9 @@ set(LONG_DESCRIPTION "Route tracking and remote control for Evolution pilots")
 
 set(VERSION_MAJOR "2")
 set(VERSION_MINOR "3")
-set(VERSION_PATCH "4")
+set(VERSION_PATCH "5")
 set(VERSION_TWEAK "0")
-set(VERSION_DATE  "13/12/2026")#DD/MM/YYYY format
+set(VERSION_DATE  "17/12/2026")#DD/MM/YYYY format
 
 set(OCPN_MIN_VERSION "ov58")
 
