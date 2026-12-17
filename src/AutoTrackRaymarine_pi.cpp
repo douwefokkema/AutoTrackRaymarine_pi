@@ -603,9 +603,6 @@ void AutoTrackRaymarine_pi::SetActiveLegInfo(Plugin_Active_Leg_Info& leg_info) {
   }
   m_next_wp = leg_info.wp_name;
 
-  /*if (leg_info.arrival) {
-    m_arrival = true;
-  }*/
   // calculate bearing origin to destination
   double delta = 360. * asin(m_XTE / m_DTW) / (2. * PI);
   double prev_origin_to_dest = m_origin_to_dest;
@@ -625,34 +622,20 @@ void AutoTrackRaymarine_pi::SetActiveLegInfo(Plugin_Active_Leg_Info& leg_info) {
   Compute();
 }
 
-// void AutoTrackRaymarine_pi::SetNMEASentence(wxString& sentence) {
-//   m_NMEA0183 << sentence;
-//   if (m_NMEA0183.PreParse()) {
-//     //wxLogMessage(_("received %s"), sentence);
-//     if (m_NMEA0183.LastSentenceIDReceived == _T("APB") && m_NMEA0183.Parse())
-//     {
-//       //wxLogMessage(_("received2"));
-//     }
-//   }
-// }
-
-// Check and adjest arrival radius for all wp's in the active route
+// Check and adjust arrival radius for all wp's in the active route
 void AutoTrackRaymarine_pi::CheckAndUpdateArrivalRadius() {
   wxString activeRouteGUID = GetActiveRouteGUID();
   if (activeRouteGUID.IsEmpty()) {
-    return;  // Geen actieve route
+    return;  // No active route
   }
   if (m_activation_busy == true) return;
-
   m_activation_busy = true;
-
   std::unique_ptr<PlugIn_Route_ExV2> active_route =
       GetRouteExV2_Plugin(activeRouteGUID);
   if (!active_route || !active_route->pWaypointList) {
     m_activation_busy = false;
     return;
   }
-
   int current_index = 0;
   PlugIn_Waypoint_ExV2* previous_wp = 0;
   PlugIn_Waypoint_ExV2* wp = 0;
@@ -662,7 +645,6 @@ void AutoTrackRaymarine_pi::CheckAndUpdateArrivalRadius() {
        it != active_route->pWaypointList->end(); ++it, ++current_index) {
     previous_wp = wp;
     wp = *it;
-    
     double bearing = 0.0;
     double distNM = 0.0;
     if (wp != 0 && previous_wp != 0) {  // check arrival radius
@@ -671,9 +653,9 @@ void AutoTrackRaymarine_pi::CheckAndUpdateArrivalRadius() {
           previous_wp->m_lat,
           previous_wp->m_lon,  // start, previous point
           &bearing, &distNM);
-
       if (wp->m_WaypointArrivalRadius > distNM * 0.2 &&
-          wp->m_WaypointArrivalRadius > 0.00501) {  // .005 is lower margin of arrival radius
+          wp->m_WaypointArrivalRadius >
+              0.00501) {  // .005 is lower margin of arrival radius
         if (!skip_message) {
           int ret = OCPNMessageBox_PlugIn(
               GetOCPNCanvasWindow(), _("Large ArrivalRadius will be changed"),
@@ -686,11 +668,13 @@ void AutoTrackRaymarine_pi::CheckAndUpdateArrivalRadius() {
         }
         double old_arrival_radius = wp->m_WaypointArrivalRadius;
         wp->m_WaypointArrivalRadius = distNM * 0.2;
-        if (wp->m_WaypointArrivalRadius < 0.005) {  // lower limit in arrival radius
+        if (wp->m_WaypointArrivalRadius <
+            0.005) {  // lower limit in arrival radius
           wp->m_WaypointArrivalRadius = 0.005;
         }
         if (UpdateSingleWaypointExV2(wp)) {
-          // RequestRefresh(GetOCPNCanvasWindow());  // required?, assume not, nothing in display changes
+          // RequestRefresh(GetOCPNCanvasWindow());  // required?, assume not,
+          // nothing in display changes
           LOG_INFO(wxT("ArrivalRadius updated, WPname=%s, leg=%f nm, old "
                        "ArrivalRadius=%f, new ArrivalRadius=%f"),
                    wp->m_MarkName, distNM, old_arrival_radius,
@@ -712,15 +696,14 @@ void AutoTrackRaymarine_pi::SetPluginMessage(wxString& message_id,
     if (m_pilot_state == TRACKING) {
       SetStandby();
     }
-    
     m_route_active = true;
     CheckAndUpdateArrivalRadius();
     m_info_dialog->EnableTrackButton(true);
   } else if (message_id == "OCPN_WPT_ARRIVED") {
     m_arrival_radius = m_DTW;  // in meters
+    LOG_INFO(wxT("$$$ OCPN_WPT_ARRIVED m_dtw=%f"), m_DTW);
     m_arrival = true;
     LOG_VERBOSE(wxT(" OCPN Waypoint Arrived radius=%f"), m_arrival_radius);
-
   } else if (message_id == "OCPN_RTE_DEACTIVATED" ||
              message_id == "OCPN_RTE_ENDED") {
     m_route_active = false;
@@ -775,7 +758,6 @@ void AutoTrackRaymarine_pi::SetTracking() {
   if (m_info_dialog) {
     m_info_dialog->EnableHeadingButtons(true);
   }
-
   ResetXTE();  // reset local XTE calculations
   LOG_VERBOSE(wxString(" zero XTE on O, m_XTE=%f"), m_XTE);
   ZeroXTE();  // zero XTE on OpenCPN
