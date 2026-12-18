@@ -10,7 +10,7 @@ Developer: Douwe Fokkema
 
 == Purpose
 
-Provides automatic following of routes defined in OpenCPN through a Raymarine Evo autopilot and will also function as a remote control 
+Provides automatic following of routes defined in OpenCPN with a Raymarine Evo autopilot. This plugin will also function as a remote control 
 for that autopilot.
 
 == Installation
@@ -19,20 +19,24 @@ Locate AutoTrackRaymarine and select it. Click Install.
 
 To use the plugin you need an NMEA2000 connection to the Raymarine
  network. To connect to a NMEA2000 network, use any of the interfaces supported by OpenCPN.
-The current version will run on all platforms supported by OpenCPN. AutoTrackRaymarine works fine
- with OpenCPN version 5.8.4 and later. OpenCPN version 5.12.2 or later is preferred, in that version some issues in the Route Manager have been solved.
+The current version will run on all platforms supported by OpenCPN. AutoTrackRaymarine requires OpenCPN version 5.12.2 or later. 
 
+
+== Preparation before activation of the plugin
+
+* Make your route in OpenCPN.
+* Activate the route in OpenCPN.
+From version 2.3.5 AutoTrackRaymarine will on activation of a route do a check on the arrival radius's of the waypoints in that route.
+When waypoints are close together, the arrival circle of a waypoint may extend beyond the previous waypoint. In that case the next waypoints may be activated before arriving at the waypoint you were heading for. Therefore this plugin will check all waypoints in the route for the arrival radius. If an arrival radius is larger than 0.2 * (distance to previous waypoint), it shows a popup window to adjust the arrival radius (OK) or Cancel. If you click OK the arrival radius for all waypoints in the route that are too large will be adjusted to 0.2 * (distance to previous waypoint) with a minimum of 0.005nm. If you click Cancel, all checks will be cancelled, no changed will be applied. Be aware, changes made when clicking OK can not be undone. All changes to the arrival radius's in the route will be recorded in the opencpn.log file.
+* Check that the active waypoint is the one you want to pass first.
+* Put the ship on course.
 
 == Operation from the Raymarine Control Head (P70)
 
-* Make your route in OpenCPN.
-* Activate the route in OpenCPN. Check that the active waypoint is the one you want to pass first.
-* Put the ship on course.
 * Press Auto on the Raymarine P70 pilot head.
 * Pilot takes over as usual.
 * Press auto again.
-* Plugin takes control of the autopilot and will steer your ship along the activated route to your
-destination, and follows the route with a margin (XTE) normally less than 2 meters, independent of cross currents and compass errors.
+* Plugin takes control of the autopilot and will steer your ship along the activated route to your destination, and follows the route with a margin (XTE) normally less than a few meters, independent of cross currents and compass errors.
 * Caution: Only thing to do is keep a lookout for obstacles and traffic.
 * As soon as you press Standby the autopilot returns to standby and you can steer manually again.
 * When you press one of the buttons +/- 1 or 10, pilot will switch to regular auto on the last heading plus the button you pressed.
@@ -56,17 +60,12 @@ Alternatively AutoTrackRaymarine may be controlled from the plugin window on the
 
 AutoTrackRaymarine will start the turn at a waypoint 1 second after passing the "Arrival Radius" of that waypoint.
 It will start turning relatively fast, where after it will seek the track towards the next (active) waypoint.
-This means that the behavior of AutoTrackRaymarine is influenced by the value of the Arrival Radius.
-Values of 0.03 or 0.04 nm are normally fine if waypoints aren't too close together, some 0.5 nm at least.
-When waypoints are closer together, an Arrival Radius of 0.02 or even 0.01 nm may function better.
-But the behavior at a turn is also very much dependent on your boat.
+This means that the behavior of AutoTrackRaymarine is influenced by the value of the arrival radius. Values of 0.03 or 0.04 nm are normally fine if waypoints aren't too close together. When waypoints are close together, the arrival radius of waypoints can be automatically reduced on activation of the route as described above. But the behavior at a turn is also very much dependent on your boat.
 
 The default arrival radius for OpenCPN can be set in Options->Ships-> tab Routes/Points.
 This default will apply to all new routes and waypoints defined. The arrival radius of a waypoint
 is found under Properties (of that waypoint) under tab Extended. Manually adjusting the arrival radius of
-all waypoints in a route is quite laborious. Quicker is: Export the route as a .gpx file.
-Open that file with a text editor and replace strings like: <opencpn:arrival_radius>0.040 with an identical string with another value.
-Don't forget to save and import in OpenCPN afterwards.
+all waypoints in a route is quite laborious.
 
 == Preferences
 
@@ -86,8 +85,10 @@ With Sensitivity you can adjust the amount of correction AutoTrackRaymarine appl
 Not enough action, increase to 100% or even higher. Unstable, rapid zigzagging, decrease to 70 or even 40%. Fast boats need lower values of Sensitivity.
 
 By tagging "Logging On" you can activate the logging of this plugin in the opencpn.log file. Use this in case of abnormal behavior or errors. 
-The resulting opencpn.log file can be used by the makers of the plugin to analyse an issue. 
-But don't turn logging on when not needed, the logfile can get very big.
+The resulting opencpn.log file can be used by the makers of the plugin to analyze an issue. 
+But don't turn logging on when not needed, the logfile can get very large.
+
+The Preferences also allows changing the PID parameters of the steering algorithm. These parameters are key to the steering characteristics. The default values seem to work well for many boats. Adjusting the values requires knowledge on PID regulators. 
 
 == Background
 
