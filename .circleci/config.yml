@@ -291,15 +291,29 @@ commands:
                 - store_artifacts:
                     path: publish
     retain-artifacts:
-        # Master release (weather_routing_pi's retain-artifacts): keep this job's
-        # tarball and XML exactly as built, for stage-publication. Nothing is changed
-        # or uploaded here.
+        # Master release (from weather_routing_pi's retain-artifacts): keep this job's
+        # tarball and XML for stage-publication. The XML is also added to the tarball
+        # as metadata.xml, so a tarball downloaded from this job's Artifacts tab can be
+        # imported into OpenCPN. stage-publication replaces it with the final XML, which
+        # has the Cloudsmith URL. Nothing is uploaded here.
         steps:
             - run:
                 name: Retain the package for the release
                 command: |
+                  set -e
                   mkdir -p "artifacts/$CIRCLE_JOB/package"
                   cp build/*.tar.gz build/*.xml "artifacts/$CIRCLE_JOB/package/"
+                  # COPYFILE_DISABLE: no ._metadata.xml from macOS tar.
+                  export COPYFILE_DISABLE=1
+                  mkdir embed-metadata
+                  cp build/*.xml embed-metadata/metadata.xml
+                  for tarball in "artifacts/$CIRCLE_JOB/package"/*.tar.gz; do
+                    gzip -dc "$tarball" > embed-metadata/package.tar
+                    tar -rf embed-metadata/package.tar -C embed-metadata metadata.xml
+                    tar -tf embed-metadata/package.tar | grep -x metadata.xml
+                    gzip -c embed-metadata/package.tar > "$tarball"
+                  done
+                  rm -rf embed-metadata
                   ls -l "artifacts/$CIRCLE_JOB/package"
             - store_artifacts:
                 path: artifacts
@@ -471,6 +485,7 @@ jobs:
             command: sudo apt-get update && sudo apt-get install -y libxml2-utils
         - run:
             name: Check the OpenCPN/plugins branch before approval (nothing pushed)
+            no_output_timeout: 20m
             command: |
               python3 ci/catalogue-pull-request.py prepare reviewed-publication catalogue-precheck \
                 --base "<< pipeline.parameters.catalogue_base >>" --url-wait 0
@@ -491,6 +506,7 @@ jobs:
             command: sudo apt-get update && sudo apt-get install -y libxml2-utils
         - run:
             name: Phase 1 - build and check the OpenCPN/plugins branch (dry run, nothing pushed)
+            no_output_timeout: 20m
             command: |
               python3 ci/catalogue-pull-request.py prepare reviewed-publication catalogue-pr \
                 --base "<< pipeline.parameters.catalogue_base >>"
@@ -515,6 +531,7 @@ jobs:
             command: sudo apt-get update && sudo apt-get install -y libxml2-utils
         - run:
             name: Phase << parameters.phase >> - push branch to << pipeline.parameters.catalogue_fork >> and open PR
+            no_output_timeout: 20m
             command: |
               python3 ci/catalogue-pull-request.py push reviewed-publication catalogue-pr \
                 --phase "<< parameters.phase >>" \
