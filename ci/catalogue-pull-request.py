@@ -413,8 +413,10 @@ class GitHub:
 def check_access(github, fork, upstream):
     user = github.call("GET", "/user")
     repo = github.call("GET", f"/repos/{fork}")
-    parent = (repo.get("parent") or {}).get("full_name", "")
-    if not repo.get("fork") or parent.lower() != upstream.lower():
+    # A fork of a fork (e.g. douwefokkema/plugins from rgleason/plugins) is in the
+    # same network and can open PRs to upstream: accept either the parent or the root.
+    parents = {(repo.get(key) or {}).get("full_name", "").lower() for key in ("parent", "source")}
+    if not repo.get("fork") or upstream.lower() not in parents:
         raise ValueError(f"{fork} is not a fork of {upstream}")
     if not repo.get("permissions", {}).get("push"):
         raise ValueError(f"Token cannot push to {fork}")

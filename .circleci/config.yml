@@ -7,9 +7,11 @@ parameters:
         type: boolean
         default: true
     catalogue_fork:
-        # fork of OpenCPN/plugins the catalogue PR branch is pushed to
+        # fork of OpenCPN/plugins the catalogue PR branch is pushed to. Empty:
+        # <owner of this CircleCI project>/plugins, e.g. douwefokkema/plugins when
+        # built in douwefokkema/AutoTrackRaymarine_pi, rgleason/plugins in rgleason's.
         type: string
-        default: rgleason/plugins
+        default: ""
     catalogue_base:
         # OpenCPN/plugins branch the catalogue PR targets
         type: enum
@@ -530,12 +532,15 @@ jobs:
             name: Install catalogue schema validator
             command: sudo apt-get update && sudo apt-get install -y libxml2-utils
         - run:
-            name: Phase << parameters.phase >> - push branch to << pipeline.parameters.catalogue_fork >> and open PR
+            name: Phase << parameters.phase >> - push branch to the plugins fork and open PR
             no_output_timeout: 20m
             command: |
+              FORK="<< pipeline.parameters.catalogue_fork >>"
+              FORK="${FORK:-$CIRCLE_PROJECT_USERNAME/plugins}"
+              echo "Catalogue fork: $FORK"
               python3 ci/catalogue-pull-request.py push reviewed-publication catalogue-pr \
                 --phase "<< parameters.phase >>" \
-                --fork "<< pipeline.parameters.catalogue_fork >>"
+                --fork "$FORK"
         - store_artifacts:
             path: catalogue-pr-<< parameters.phase >>
 
