@@ -81,6 +81,12 @@ class FakeGitHub:
             return {"login": "rgleason", "id": 7, "name": "Rick Gleason"}
         if path == "/repos/rgleason/plugins":
             return {"fork": True, "parent": {"full_name": "OpenCPN/plugins"}, "permissions": {"push": True}}
+        if path == "/repos/douwefokkema/plugins":
+            return {"fork": True, "parent": {"full_name": "rgleason/plugins"},
+                    "source": {"full_name": "OpenCPN/plugins"}, "permissions": {"push": True}}
+        if path == "/repos/someone/plugins":
+            return {"fork": True, "parent": {"full_name": "someone/other"},
+                    "source": {"full_name": "someone/other"}, "permissions": {"push": True}}
         if path == "/repos/OpenCPN/plugins":
             return {"permissions": {"push": self.upstream_write}}
         if "/pulls?" in path:
@@ -328,3 +334,12 @@ class CataloguePullRequest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ForkAccess(unittest.TestCase):
+    def test_fork_of_a_fork_is_accepted(self):
+        catalogue.check_access(FakeGitHub(), "douwefokkema/plugins", "OpenCPN/plugins")
+
+    def test_unrelated_fork_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "not a fork"):
+            catalogue.check_access(FakeGitHub(), "someone/plugins", "OpenCPN/plugins")

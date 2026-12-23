@@ -16,7 +16,7 @@ Alpha (other branches) and beta (tags) are unchanged: see [`PUBLISHING.md`](PUBL
 push to master → publication-contracts, publication-preflight, all build jobs
   → stage-publication → catalogue-precheck → hold-for-publication-approval (you approve)
   → publish-reviewed (Cloudsmith prod, all or nothing) → catalogue-pr-dry-run
-  → catalogue-pr-auto: push branch to rgleason/plugins and open PR on OpenCPN/plugins
+  → catalogue-pr-auto: push branch to <owner>/plugins and open PR on OpenCPN/plugins
   → upstream checks → maintainer merges
 ```
 
@@ -75,7 +75,10 @@ in the `catalogue-pr-dry-run` artifacts lists the older files to remove.
 
 - **Cloudsmith:** `CLOUDSMITH_API_KEY` (project environment variable), able to write to
   the prod repository (`python ci/plugin_identity.py`).
-- **GitHub:** fork `rgleason/plugins` (pipeline parameter `catalogue_fork`). A classic token
+- **GitHub:** a fork of OpenCPN/plugins (a fork of another fork works too) named
+  `<owner>/plugins`, where `<owner>` is the GitHub account of the CircleCI project that
+  builds the release (`douwefokkema/plugins`, `rgleason/plugins`). To use another fork, set
+  the pipeline parameter `catalogue_fork`. The token must belong to that fork's owner. A classic token
   with only `public_repo`, from an account without write access to OpenCPN/plugins.
 - **CircleCI context `opencpn-plugins-pr`:** variable `CATALOGUE_GITHUB_TOKEN`; project
   restriction must include this project. The expression restriction
